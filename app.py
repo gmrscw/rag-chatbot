@@ -19,6 +19,7 @@ from langchain_community.vectorstores import FAISS
 from groq import Groq
 from werkzeug.utils import secure_filename
 import os
+import traceback
 
 # Load GROQ_API_KEY from .env
 load_dotenv()
@@ -49,7 +50,7 @@ client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 print("All systems ready. Starting server...")
 
 
-def build_vectorstore_from_pdf(pdf_path: str):
+def build_vectorstore_from_pdf(pdf_path):
     """Load PDF, split into chunks, create embeddings and save vector store."""
     loader = PyPDFLoader(pdf_path)
     pages = loader.load()
@@ -63,27 +64,26 @@ def build_vectorstore_from_pdf(pdf_path: str):
     return new_vectorstore, len(pages), len(chunks)
 
 
-def get_rag_answer(query: str) -> str:
+def get_rag_answer(query):
     """Retrieve relevant chunks and get answer from Groq LLM."""
     global vectorstore
     results = vectorstore.similarity_search(query, k=5)
     context = "\n\n".join([r.page_content for r in results])
 
-    # Strong prompt to ensure English responses
-    prompt = f"""You are a helpful, accurate AI assistant.
+    prompt = """You are a helpful, accurate AI assistant.
 Answer the question based ONLY on the provided context.
 Use clear, natural, and professional English.
 If the answer is not available in the context, say "This information is not available in the document."
 
 Context:
-{context}
+""" + context + """
 
-Question: {query}
+Question: """ + query + """
 
 Answer:"""
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.7,
         max_tokens=800
@@ -119,7 +119,8 @@ def chat():
         answer = get_rag_answer(query)
         return jsonify({"answer": answer})
     except Exception as e:
-        return jsonify({"error": "Something went wrong while processing your request."}), 500
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
 
 
 @app.route("/upload", methods=["POST"])
@@ -140,10 +141,14 @@ def upload():
     file.save(save_path)
 
     try:
-        new_vs, num_pages, num_chunks = build_vectorstore_from_pdf(save_path)
+        result = build_vectorstore_from_pdf(save_path)
+        new_vs = result[0]
+        num_pages = result[1]
+        num_chunks = result[2]
+
         vectorstore = new_vs
         current_pdf_name = filename
-        
+
         return jsonify({
             "message": "PDF processed successfully!",
             "filename": filename,
@@ -151,6 +156,7 @@ def upload():
             "chunks": num_chunks
         })
     except Exception as e:
+        traceback.print_exc()
         return jsonify({"error": str(e)}), 500
 
 
