@@ -16,7 +16,7 @@ export default function SourcePanel({ source, onClose }: { source: Source; onClo
       aria-label="Source"
       className="fixed inset-0 z-40 flex flex-col border-l border-line bg-desk lg:static lg:w-[26rem] lg:shrink-0 xl:w-[32rem]"
     >
-      <header className="flex items-center gap-2 border-b border-line py-3 pr-2 pl-4">
+      <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line pr-2 pl-4">
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-bold">{source.filename}</h2>
           <p className="text-sm text-muted">Page {source.page}</p>

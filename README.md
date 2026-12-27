@@ -1,8 +1,8 @@
-# notes.chat
+# Rag-chatBot
 
 Ask questions about your own PDF notes and question papers. Answers come only from your files, and every answer links to the page it came from.
 
-![notes.chat answering a question, with the source page open beside it](screenshots/app.png)
+![Rag-chatBot answering a question, with the source page open beside it](screenshots/app.png)
 
 ## Features
 

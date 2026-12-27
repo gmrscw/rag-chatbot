@@ -36,7 +36,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="notes.chat", lifespan=lifespan)
+app = FastAPI(title="Rag-chatBot", lifespan=lifespan)
 
 
 # --- Documents ---------------------------------------------------------------

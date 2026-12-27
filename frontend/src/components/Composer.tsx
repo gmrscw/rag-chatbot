@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Length } from '../api'
 
 const LENGTHS: { value: Length; label: string }[] = [
-  { value: 'auto', label: 'Any length' },
+  { value: 'auto', label: 'Auto' },
   { value: '2', label: '2 marks' },
   { value: '5', label: '5 marks' },
   { value: '10', label: '10 marks' },
@@ -61,8 +61,11 @@ export default function Composer({ disabled, busy, placeholder, onSend, onStop }
         className="block w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[1.0625rem] outline-none placeholder:text-muted"
       />
       <div className="flex items-center justify-between gap-2 p-2">
-        <fieldset className="flex min-w-0 flex-wrap">
+        <fieldset className="flex min-w-0 flex-wrap items-center">
           <legend className="sr-only">Answer length</legend>
+          <span aria-hidden="true" className="hidden px-2 text-sm text-muted sm:inline">
+            Answer length:
+          </span>
           {LENGTHS.map(({ value, label }) => (
             <label
               key={value}

@@ -157,6 +157,8 @@ export default function App() {
     }
   }
 
+  const chatTitle = chats.find((c) => c.id === chatId)?.title
+
   const placeholder = !ready.length
     ? 'Upload a PDF to start asking'
     : !selected.length
@@ -181,6 +183,7 @@ export default function App() {
             return next
           })
         }
+        onToggleAll={() => setExcluded(selected.length === ready.length ? new Set(ready.map((d) => d.id)) : new Set())}
         onDeleteDoc={removeDoc}
         onNewChat={newChat}
         onOpenChat={openChat}
@@ -189,12 +192,29 @@ export default function App() {
       {menuOpen && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setMenuOpen(false)} />}
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-1 border-b border-line px-2 py-2 md:hidden">
-          <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" className="rounded-md p-2">
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line px-2 md:px-5">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            className="rounded-md p-2 md:hidden"
+          >
             <Menu size={20} />
           </button>
-          <span className="font-bold">notes.chat</span>
-        </div>
+          <p className="min-w-0 flex-1 truncate font-bold" title={chatTitle}>
+            {chatTitle ?? (
+              <>
+                <span className="md:hidden">Rag-chatBot</span>
+                <span className="hidden md:inline">New chat</span>
+              </>
+            )}
+          </p>
+          {ready.length > 0 && (
+            <p className="shrink-0 pr-2 text-sm text-muted md:pr-0">
+              {selected.length} of {ready.length} PDFs<span className="hidden sm:inline"> selected</span>
+            </p>
+          )}
+        </header>
 
         {notice && (
           <div role="alert" className="flex items-start gap-3 border-b border-line bg-desk px-4 py-2.5 text-danger">
@@ -247,7 +267,7 @@ export default function App() {
                 message.role === 'user' ? (
                   <h2
                     key={i}
-                    className="mt-10 mb-4 border-t border-line pt-8 text-xl leading-snug font-bold whitespace-pre-line text-pen wrap-anywhere first:mt-0 first:border-0 first:pt-0"
+                    className="mt-10 mb-5 ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-pen-soft px-4 py-2.5 text-[1.0625rem] leading-relaxed whitespace-pre-line wrap-anywhere first:mt-0"
                   >
                     {message.content}
                   </h2>
@@ -268,22 +288,25 @@ export default function App() {
                       </p>
                     )}
                     {!(busy && i === messages.length - 1) && citedSources(message).length > 0 && (
-                      <ul aria-label="Sources" className="mt-5 flex flex-wrap gap-2">
-                        {citedSources(message).map((s) => (
-                          <li key={s.n}>
-                            <button
-                              type="button"
-                              onClick={() => setSource(s)}
-                              className={`flex items-center gap-2 rounded-md border px-2 py-1 text-sm hover:border-pen ${s === source ? 'border-pen' : 'border-line'}`}
-                            >
-                              <span className="min-w-5 rounded-[3px] bg-marker px-1 font-bold text-marker-ink">
-                                {s.n}
-                              </span>
-                              {s.filename}, p. {s.page}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="mt-6 border-t border-line pt-3">
+                        <h3 className="mb-2 text-sm font-semibold text-muted">Sources</h3>
+                        <ul className="flex flex-wrap gap-2">
+                          {citedSources(message).map((s) => (
+                            <li key={s.n}>
+                              <button
+                                type="button"
+                                onClick={() => setSource(s)}
+                                className={`flex items-center gap-2 rounded-md border px-2 py-1 text-sm hover:border-pen ${s === source ? 'border-pen' : 'border-line'}`}
+                              >
+                                <span className="min-w-5 rounded-[3px] bg-marker px-1 font-bold text-marker-ink">
+                                  {s.n}
+                                </span>
+                                {s.filename}, p. {s.page}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                   </article>
                 ),
@@ -293,18 +316,16 @@ export default function App() {
         </div>
 
         <div className="mx-auto w-full max-w-3xl px-3 pb-3 sm:px-5 sm:pb-5">
-          <Composer
-            disabled={!selected.length}
-            busy={busy}
-            placeholder={placeholder}
-            onSend={send}
-            onStop={stop}
-          />
+          <Composer disabled={!selected.length} busy={busy} placeholder={placeholder} onSend={send} onStop={stop} />
         </div>
       </main>
 
       {source && (
-        <SourcePanel key={`${source.document_id}-${source.page}-${source.n}`} source={source} onClose={() => setSource(null)} />
+        <SourcePanel
+          key={`${source.document_id}-${source.page}-${source.n}`}
+          source={source}
+          onClose={() => setSource(null)}
+        />
       )}
     </div>
   )
