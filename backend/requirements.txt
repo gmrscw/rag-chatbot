@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
+sqlalchemy
+qdrant-client
+fastembed
+pymupdf
+rapidocr-onnxruntime
+groq

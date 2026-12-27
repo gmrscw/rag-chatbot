@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      # Only reachable from this computer. There are no user accounts yet.
+      - "127.0.0.1:${PORT:-8000}:8000"
+    volumes:
+      - app-data:/srv/backend/data
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    volumes:
+      - qdrant-data:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  qdrant-data:

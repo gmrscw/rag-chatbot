@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Ballpoint blue on cool paper, with highlighter yellow reserved for citations. */
+:root {
+  color-scheme: light;
+  --desk: #e9edf2;
+  --paper: #fbfcfd;
+  --ink: #18212f;
+  --muted: #566274;
+  --line: #d3dae3;
+  --pen: #2743c4;
+  --pen-soft: #e3e8fb;
+  --on-pen: #ffffff;
+  --marker: #ffe25a;
+  --marker-ink: #3a3000;
+  --danger: #b3261e;
+}
+:root.dark {
+  color-scheme: dark;
+  --desk: #10151d;
+  --paper: #171d27;
+  --ink: #e4e9f1;
+  --muted: #9aa6b8;
+  --line: #2b3443;
+  --pen: #9db0ff;
+  --pen-soft: #242e4d;
+  --on-pen: #10151d;
+  --marker: #e5c93d;
+  --marker-ink: #241e00;
+  --danger: #ff9c93;
+}
+
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --color-desk: var(--desk);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-pen: var(--pen);
+  --color-pen-soft: var(--pen-soft);
+  --color-on-pen: var(--on-pen);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--pen);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .answer {
+    @apply text-[1.0625rem] leading-[1.7] wrap-anywhere;
+  }
+  .answer > * + * {
+    margin-top: 0.85em;
+  }
+  .answer :is(h1, h2, h3, h4) {
+    @apply mt-6 text-lg leading-snug font-bold;
+  }
+  .answer ul {
+    @apply list-disc space-y-1.5 pl-5;
+  }
+  .answer ol {
+    @apply list-decimal space-y-1.5 pl-5;
+  }
+  .answer li::marker {
+    color: var(--muted);
+  }
+  .answer a {
+    @apply text-pen underline;
+  }
+  .answer code {
+    @apply rounded bg-desk px-1.5 py-0.5 text-[0.9em];
+  }
+  .answer pre {
+    @apply overflow-x-auto rounded-lg border border-line bg-desk p-4 text-sm leading-relaxed;
+  }
+  .answer pre code {
+    @apply bg-transparent p-0;
+  }
+  .answer blockquote {
+    @apply border-l-2 border-line pl-4 text-muted;
+  }
+  .answer .table-scroll {
+    @apply overflow-x-auto;
+  }
+  .answer table {
+    @apply w-full border-collapse text-[0.95rem];
+  }
+  .answer :is(th, td) {
+    @apply border-b border-line px-3 py-2 text-left align-top;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
